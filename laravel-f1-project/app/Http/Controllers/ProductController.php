@@ -3,93 +3,31 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use App\Models\Product;
-use App\Traits\ApiResponses;
-use Illuminate\Support\Str;
+use App\Http\Requests\StoreProductRequest;
 
 class ProductController extends Controller
 {
-    use ApiResponses;
-
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function index(): JsonResponse
     {
-      
-       $products = Product::all();
-       $result = []; 
-       $numbers = [];
+        return response()->json(Product::latest()->get(), 200);
+    }
 
-       foreach ($products as $product) {
-            $result[] = [
-                'id' => $product->id,
-                'name' => $this->formatProductName($product->name),
-                'slug' => $product->slug,
-                'category' => $product->category,
-                'price' => $product->price,
-                'quantity' => $product->quantity,
-                'status' => $product->status,
-            ];
+    public function store(StoreProductRequest $request): JsonResponse
+    {
+        $validated = $request->validated();
+
+        if ($request->hasFile('photo')) {
+            $path = $request->file('photo')->store('products', 'public');
+            $validated['photo'] = asset('storage/' . $path);
         }
 
-         for($i = 1; $i <= 5; $i++) {
-            $numbers[] = $i;
-       }
-       return $this->ok('Products retrieved successfully', [
-            'numbers' => $numbers,
-            'products' => $result,
-        ]);
-    }
+        $product = Product::create($validated);
 
-    public function show(string $slug)
-    {
-        $product = Product::where('slug', $slug)->first();
-
-        if (!$product) {
-            return $this->error('Product not found', 404);
-        }
-
-        return $this->ok('Product retrieved successfully', [
-                'id' => $product->id,
-                'name' => $this->formatProductName($product->name),
-                'slug' => $product->slug,
-                'category' => $product->category,
-                'price' => $product->price,
-                'quantity' => $product->quantity,
-                'status' => $product->status,
-            ]);
-    }
-
-    private function formatProductName($name)
-    {
-       return ucwords(
-        strtolower(trim($name)
-        )
-      );
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
+        return response()->json([
+            'message' => 'Product created successfully!',
+            'product' => $product,
+        ], 201);
     }
 }

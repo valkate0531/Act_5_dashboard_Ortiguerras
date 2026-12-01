@@ -19,11 +19,6 @@ textarea {
   font: inherit;
 }
 
-.app-shell {
-  min-height: 100vh;
-  padding: 120px 16px 40px;
-}
-
 .post-container {
   width: min(100%, 605px);
   margin: 0 auto;
@@ -156,10 +151,6 @@ textarea {
 }
 
 @media (max-width: 480px) {
-  .app-shell {
-    padding: 40px 10px;
-  }
-
   .post-timestamp {
     font-size: 11px;
   }
